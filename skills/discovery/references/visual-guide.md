@@ -26,4 +26,4 @@ Discovery Parcels share the same calm, high-contrast reading system as `/gauntle
 For multi-page discovery Parcels:
 - Keep `index.html` as the Executive Summary + System Overview diagram + links to deep-dive pages.
 - Include a compact sticky masthead with page links on the left and the Sun/Moon icon toggle on the right.
-- Keep every page self-contained with relative links (`./architecture.html`, `./risks.html`) so `parcel push <dir>` serves cleanly without external CDNs.
+- Keep every page self-contained with relative links (`./architecture.html`, `./risks.html`) so `parcel publish <dir> --slug <repo>/<slug> --private --kind discovery` serves cleanly without external CDNs.

@@ -40,4 +40,4 @@ When `parcel` is installed and authenticated, publish a clean multi-page or sing
 - High-contrast **Nord Light / Dark** palette (`--ink: #11161f` light / `#f5f7fb` dark), **All Sans** typography (`17.5px/1.7` base, `880px` reading column), and inline SVG **Sun / Moon** theme toggle.
 - Custom inline SVG diagrams (uppercase lane headers, 3-tier solid/primary/dashed-accent semantics, foundation invariants band, numbered-step lifelines) — no generic mermaid dumps or unstyled walls of text.
 - If the investigation spans distinct subsystems, use a clean multi-page Parcel (`index.html` overview + focused sub-pages linked via a sticky top nav bar).
-- Push privately by default (`parcel push <dir> --ref <namespace>/<slug> --private`), inspect rendered pages cleanly, and return the clickable URL alongside a concise 5-line executive takeaway in chat.
+- Publish privately by default (`parcel publish <dir> --slug <repo>/<slug> --private --kind discovery`), inspect rendered pages cleanly, and return the clickable URL alongside a concise 5-line executive takeaway in chat.

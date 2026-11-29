@@ -33,9 +33,9 @@ Use the pinned design system and starter files in `references/`:
 4. **Rich Multi-Sentence Question Context:** Give every question 2–4 sentences explaining *why this matters*, concrete stakes/edge cases, and rich per-option tradeoff descriptions so the owner can answer confidently without re-reading source code.
 5. **Optional Free-Text Box on Every Question:** Include a textarea under every question that works *with or without* a radio selection (for nuance, proposing an alternative, or asking a follow-up question), plus a `Clear selection` button.
 6. **Persist via `window.parcel.data`:** Save answers to namespace `"decisions"`, key `"answers"` (debounced auto-save + explicit `Save answers` and `Clear all` controls, plus a read-only preview fallback when opened locally).
-7. **Push Privately by Default:**
+7. **Publish Privately by Default:**
    ```bash
-   parcel push '<artifact-dir>/parcel' --ref '<repo>/plan-NNN-<slug>' --private
+   parcel publish '<artifact-dir>/parcel' --slug '<repo>/plan-NNN-<slug>' --private --kind plan --label "Stage 1 Decision Brief"
    ```
    Hand back the clickable Parcel URL, the canonical plan path, and a short 3-line summary of the open questions, then **pause** for the owner to answer in the Parcel.
 
@@ -64,7 +64,10 @@ After the PR is open (or merged per policy):
    - Locked Decisions table (mirroring what the owner chose in Stage 1).
    - Architecture diagram updated to solid "shipped" state where appropriate.
    - Review findings & dispositions table + explicit follow-ups.
-2. Push to the **exact same `--ref`** so the existing Parcel URL updates seamlessly to the next version (`vN+1`).
+2. Publish to the **exact same `--slug`** so the existing Parcel URL updates seamlessly to the next version (`vN+1`):
+   ```bash
+   parcel publish '<artifact-dir>/parcel' --slug '<repo>/plan-NNN-<slug>' --label "Stage 2 Shipped Recap"
+   ```
 
 ## Anti-Rationalization Table
 
