@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en" data-mode="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan NNN — Title</title>
+  <!-- Inline references/theme.css here so the HTML file is 100% self-contained on Parcel -->
+  <style>
+    /* Copy full contents of references/theme.css here */
+  </style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand-group">
+      <span class="brand">Plan NNN · repo</span>
+      <span class="pill ok">Rev 2 · 3-Seat Panel Reviewed</span>
+    </div>
+    <div class="controls">
+      <a class="jump-nav" href="#questions">Questions (<span id="nav-count">0/2</span>) ↓</a>
+      <button id="theme-toggle" class="theme-icon-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle light / dark mode">
+        <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="eyebrow">
+    <span>PLAN NNN</span>
+    <span>·</span>
+    <span>BASE MAIN &lt;sha&gt;</span>
+    <span>·</span>
+    <span>MIRROR: ~/.claude/plans/&lt;repo&gt;/NNN-&lt;slug&gt;.md</span>
+  </div>
+  <h1>Concise Plan Title</h1>
+  <p class="lede">
+    Two-sentence executive overview explaining what this plan changes, why it matters now, and what the owner is confirming before implementation starts.
+  </p>
+
+  <!-- Top Jump Strip (always present in Stage 1 so the owner sees question count immediately) -->
+  <div class="jump-bar">
+    <div class="jump-info">
+      <span id="top-pill" class="pill neutral">0 / 2 addressed</span>
+      <span>Read the diagrams &amp; milestones below first, or jump straight to the open decisions.</span>
+    </div>
+    <a class="jump-btn" href="#questions">Jump to Questions ↓</a>
+  </div>
+
+  <!-- Lifecycle Ribbon -->
+  <div class="ribbon">
+    <div class="r-step done"><span class="k">Phase 1–2</span><span class="v">Discovery &amp; Draft</span></div>
+    <div class="r-step done"><span class="k">Phase 3</span><span class="v">3-Seat Panel (3/3)</span></div>
+    <div class="r-step current"><span class="k">Phase 3b</span><span class="v">Owner Confirmation</span></div>
+    <div class="r-step"><span class="k">Phase 4–6</span><span class="v">Gated PR &amp; Recap</span></div>
+  </div>
+
+  <!-- 01. Architecture Diagram -->
+  <h2><span class="sec-num">01</span> Architecture &amp; System Flow</h2>
+  <figure class="figure">
+    <svg viewBox="0 0 860 220" role="img" aria-label="Architecture diagram">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--diag-node-border)"/>
+        </marker>
+        <marker id="arr-alt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--alt)"/>
+        </marker>
+      </defs>
+      <text class="dg-lane" x="20" y="24">EXISTING</text>
+      <text class="dg-lane" x="310" y="24">CORE CONTRACT</text>
+      <text class="dg-lane" x="610" y="24">NEW / CHANGED</text>
+
+      <rect class="dg-box" x="20" y="42" width="210" height="72" rx="5"/>
+      <text class="dg-title" x="34" y="68">Existing Producer</text>
+      <text class="dg-sub" x="34" y="88">Current baseline behavior</text>
+
+      <rect class="dg-core" x="310" y="42" width="220" height="72" rx="5"/>
+      <text class="dg-title" x="324" y="68">Core Contract</text>
+      <text class="dg-sub" x="324" y="88">Shared invariant / boundary</text>
+
+      <rect class="dg-new" x="610" y="42" width="230" height="72" rx="5"/>
+      <text class="dg-title-alt" x="624" y="68">New Capability</text>
+      <text class="dg-sub" x="624" y="88">Dashed terracotta highlights change</text>
+
+      <path class="dg-line" d="M 230 78 L 308 78" marker-end="url(#arr)"/>
+      <path class="dg-line-alt" d="M 530 78 L 608 78" marker-end="url(#arr-alt)"/>
+    </svg>
+    <figcaption>Replace with a concrete pipeline + sequence diagram following references/diagram-guide.md.</figcaption>
+  </figure>
+
+  <!-- 02. Panel Summary -->
+  <h2><span class="sec-num">02</span> 3-Seat Panel Corrections</h2>
+  <div class="callout">
+    <span class="title">Panel Quorum: 3/3 (Claude Opus · Gemini Neon · Codex Sol)</span>
+    Summarize key multi-seat catches incorporated into Rev 2 and where the full reviews are archived.
+  </div>
+
+  <!-- 03. Milestones -->
+  <h2><span class="sec-num">03</span> Milestones &amp; Verification</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Unit</th><th>Scope</th><th>Gate &amp; Review</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>M1</code></td><td>Core implementation + unit tests</td><td>Unpiped gate + <code>craze review</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 04. Questions Last -->
+  <h2 id="questions"><span class="sec-num">04</span> Open Decisions</h2>
+  <div class="q-toolbar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span id="progress-pill" class="pill neutral">0 / 2 addressed</span>
+      <span id="sync-status" style="font-size:0.86rem;color:var(--ink-soft);">Initializing…</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="btn-save-all" class="btn primary" type="button">Save answers</button>
+      <button id="btn-clear-all" class="btn" type="button">Clear all</button>
+    </div>
+  </div>
+
+  <div id="q-root"></div>
+
+  <details>
+    <summary>Inspect live saved JSON payload (<code>decisions/answers</code>)</summary>
+    <pre><code id="json-out">{}</code></pre>
+  </details>
+
+  <footer>
+    <span>Nord · All Sans · Stage 1 Plan Brief</span>
+    <span>Updates to Stage 2 Shipped Recap on the same URL</span>
+  </footer>
+</main>
+
+<script>
+  const QUESTIONS = [
+    {
+      id: "Q1",
+      title: "Example architecture choice",
+      context: "Write 2–4 sentences explaining the concrete context, failure modes, and why this decision matters before coding begins.",
+      recommended: "opt_a",
+      why: "Explain clearly why Option A is recommended over the alternatives.",
+      options: [
+        { value: "opt_a", label: "Option A — clean default", desc: "Concrete behavior, upside, and any caveat." },
+        { value: "opt_b", label: "Option B — alternative", desc: "Concrete behavior and why someone might pick it instead." }
+      ]
+    },
+    {
+      id: "Q2",
+      title: "Execution & PR merge policy",
+      context: "Confirm how you want execution orchestrated and whether the PR should stay open for your manual review or auto-merge once CI and reviews are green.",
+      recommended: "open_pr",
+      why: "Leaving the PR open lets you inspect the diff and release timing while still getting full automated gate + cross-family review coverage.",
+      options: [
+        { value: "open_pr", label: "Execute now and leave PR open for owner merge", desc: "Runs all milestones, full gates, cross-family branch review, opens PR, watches CI to green, and stops for your merge." },
+        { value: "auto_merge", label: "Execute now and auto-merge once CI & reviews are green", desc: "Runs everything through green CI and merges automatically using commit-history strategy." }
+      ]
+    }
+  ];
+
+  const answersState = Object.fromEntries(QUESTIONS.map(q => [q.id, { choice: null, note: "" }]));
+  const pdata = window.parcel && window.parcel.data ? window.parcel.data : null;
+  const canWrite = !pdata || (window.parcel.capabilities && window.parcel.capabilities.dataWrite !== false);
+  let saveTimer = null;
+
+  function renderCodeText(container, text) {
+    const parts = String(text || "").split(/(`[^`]+`)/g);
+    for (const part of parts) {
+      if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+        const c = document.createElement("code");
+        c.textContent = part.slice(1, -1);
+        container.append(c);
+      } else if (part) {
+        container.append(document.createTextNode(part));
+      }
+    }
+  }
+
+  function entryOf(id) { return answersState[id] || (answersState[id] = { choice: null, note: "" }); }
+
+  function statusFor(e) {
+    if (e.choice && e.note.trim()) return { text: "Answered + note", pill: "ok", card: "is-answered" };
+    if (e.choice) return { text: "Answered", pill: "ok", card: "is-answered" };
+    if (e.note.trim()) return { text: "Note / alternative", pill: "warn", card: "is-alt" };
+    return { text: "Unanswered", pill: "neutral", card: "" };
+  }
+
+  function buildPayload() {
+    const payload = { updatedAt: new Date().toISOString(), answers: {} };
+    for (const q of QUESTIONS) {
+      const e = entryOf(q.id);
+      payload.answers[q.id] = { choice: e.choice, note: e.note };
+    }
+    return payload;
+  }
+
+  function syncOutputs() {
+    let addressed = 0;
+    for (const q of QUESTIONS) {
+      const e = entryOf(q.id);
+      if (e.choice || e.note.trim()) addressed++;
+    }
+    const cls = "pill " + (addressed === QUESTIONS.length ? "ok" : addressed > 0 ? "info" : "neutral");
+    const txt = `${addressed} / ${QUESTIONS.length} addressed`;
+    for (const id of ["progress-pill", "top-pill"]) {
+      const el = document.getElementById(id);
+      el.textContent = txt;
+      el.className = cls;
+    }
+    document.getElementById("nav-count").textContent = `${addressed}/${QUESTIONS.length}`;
+    document.getElementById("json-out").textContent = JSON.stringify(buildPayload(), null, 2);
+  }
+
+  async function saveNow() {
+    const el = document.getElementById("sync-status");
+    if (!pdata) { el.textContent = "Local preview mode"; return; }
+    if (!canWrite) { el.textContent = "Read-only viewer"; return; }
+    el.textContent = "Saving…";
+    try {
+      await pdata.set("decisions", "answers", buildPayload());
+      el.textContent = "Saved to parcel.data at " + new Date().toLocaleTimeString();
+    } catch (err) {
+      el.textContent = "Save failed: " + err.message;
+    }
+  }
+
+  function scheduleSave() {
+    if (pdata && canWrite) document.getElementById("sync-status").textContent = "Unsaved changes…";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 500);
+  }
+
+  function renderQuestions() {
+    const root = document.getElementById("q-root");
+    root.replaceChildren(...QUESTIONS.map(q => {
+      const e = entryOf(q.id), st = statusFor(e), recOpt = q.options.find(o => o.value === q.recommended);
+      const card = document.createElement("article"); card.className = `q-card ${st.card}`.trim();
+      const top = document.createElement("div"); top.className = "q-top";
+      const h3 = document.createElement("h3");
+      const tag = document.createElement("span"); tag.className = "q-tag"; tag.textContent = q.id; h3.append(tag); renderCodeText(h3, q.title);
+      const pill = document.createElement("span"); pill.className = `pill ${st.pill}`; pill.textContent = st.text;
+      top.append(h3, pill);
+
+      const ctx = document.createElement("p"); ctx.className = "q-ctx"; renderCodeText(ctx, q.context);
+      const rec = document.createElement("div"); rec.className = "rec-callout";
+      const rl = document.createElement("div"); rl.className = "rec-label"; rl.textContent = "Recommended · "; renderCodeText(rl, recOpt ? recOpt.label : q.recommended);
+      const rp = document.createElement("p"); renderCodeText(rp, q.why); rec.append(rl, rp);
+
+      const opts = document.createElement("div"); opts.className = "opts"; opts.setAttribute("role", "radiogroup");
+      for (const o of q.options) {
+        const lbl = document.createElement("label"); lbl.className = "opt" + (e.choice === o.value ? " selected" : "");
+        const inp = document.createElement("input"); inp.type = "radio"; inp.name = `radio_${q.id}`; inp.value = o.value; inp.checked = e.choice === o.value; inp.disabled = !canWrite;
+        inp.addEventListener("change", () => { e.choice = o.value; updateCard(card, q); scheduleSave(); });
+        const body = document.createElement("div");
+        const ot = document.createElement("div"); ot.className = "opt-title"; renderCodeText(ot, o.label);
+        if (o.value === q.recommended) { const p = document.createElement("span"); p.className = "pill rec"; p.textContent = "Recommended"; ot.append(p); }
+        const od = document.createElement("div"); od.className = "opt-desc"; renderCodeText(od, o.desc);
+        body.append(ot, od); lbl.append(inp, body); opts.append(lbl);
+      }
+
+      const nr = document.createElement("div"); nr.className = "note-row";
+      const nl = document.createElement("label"); nl.htmlFor = `ta_${q.id}`; nl.textContent = "Context, alternative, or follow-up question (optional — works with or without a selection):";
+      const clr = document.createElement("button"); clr.type = "button"; clr.className = "btn link-btn"; clr.textContent = "Clear selection"; clr.disabled = !canWrite || !e.choice;
+      clr.addEventListener("click", () => { e.choice = null; card.querySelectorAll(`input[name="radio_${q.id}"]`).forEach(r => r.checked = false); updateCard(card, q); scheduleSave(); });
+      nr.append(nl, clr);
+
+      const ta = document.createElement("textarea"); ta.id = `ta_${q.id}`; ta.placeholder = "Add nuance, propose an alternative, or ask a question before we start coding…"; ta.value = e.note; ta.disabled = !canWrite;
+      ta.addEventListener("input", () => { e.note = ta.value; updateCard(card, q); scheduleSave(); });
+
+      card.append(top, ctx, rec, opts, nr, ta);
+      return card;
+    }));
+    syncOutputs();
+  }
+
+  function updateCard(card, q) {
+    const e = entryOf(q.id), st = statusFor(e);
+    card.className = `q-card ${st.card}`.trim();
+    const pill = card.querySelector(".q-top .pill"); pill.className = `pill ${st.pill}`; pill.textContent = st.text;
+    card.querySelectorAll(".opt").forEach(l => l.classList.toggle("selected", l.querySelector("input").checked));
+    card.querySelector(".note-row .btn").disabled = !canWrite || !e.choice;
+    syncOutputs();
+  }
+
+  // Sun / Moon Icon Toggle
+  const toggleBtn = document.getElementById("theme-toggle");
+  const iconSun = document.getElementById("icon-sun");
+  const iconMoon = document.getElementById("icon-moon");
+  let currentMode = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+
+  function applyMode(mode) {
+    currentMode = mode;
+    document.documentElement.setAttribute("data-mode", mode);
+    const isDark = mode === "dark";
+    iconSun.style.display = isDark ? "block" : "none";
+    iconMoon.style.display = isDark ? "none" : "block";
+    toggleBtn.setAttribute("aria-label", isDark ? "Switch to Nord light mode" : "Switch to Nord dark mode");
+    toggleBtn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+  }
+  applyMode(currentMode);
+  toggleBtn.addEventListener("click", () => applyMode(currentMode === "dark" ? "light" : "dark"));
+
+  document.getElementById("btn-save-all").disabled = !canWrite;
+  document.getElementById("btn-clear-all").disabled = !canWrite;
+  document.getElementById("btn-save-all").addEventListener("click", () => { clearTimeout(saveTimer); saveNow(); });
+  document.getElementById("btn-clear-all").addEventListener("click", () => {
+    for (const q of QUESTIONS) answersState[q.id] = { choice: null, note: "" };
+    renderQuestions(); clearTimeout(saveTimer); saveNow();
+  });
+
+  async function init() {
+    const el = document.getElementById("sync-status");
+    if (!pdata) { el.textContent = "Local preview mode"; renderQuestions(); return; }
+    try {
+      const saved = await pdata.get("decisions", "answers");
+      if (saved && saved.answers) {
+        for (const q of QUESTIONS) {
+          const item = saved.answers[q.id];
+          if (item) answersState[q.id] = { choice: item.choice || null, note: item.note || "" };
+        }
+        el.textContent = "Loaded saved answers from parcel.data";
+      } else {
+        el.textContent = canWrite ? "Ready (nothing pre-selected · auto-saves to parcel.data)" : "Read-only viewer";
+      }
+    } catch (err) {
+      el.textContent = "Could not load parcel.data: " + err.message;
+    }
+    renderQuestions();
+  }
+
+  init();
+</script>
+</body>
+</html>

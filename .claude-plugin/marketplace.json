@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "agent-skills",
+  "description": "Cross-agent software engineering skills for Claude Code, Codex, Antigravity (agy), Cursor, and Craze.",
+  "owner": {
+    "name": "Charlie Knudsen",
+    "url": "https://github.com/charliek"
+  },
+  "plugins": [
+    {
+      "name": "agent-skills",
+      "source": "./",
+      "description": "Cross-agent skills for planning, multi-model panels, Parcel HTML decision briefs, gated commits, PR workflows, releases, and CLI skill conventions."
+    }
+  ]
+}
