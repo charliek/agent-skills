@@ -69,7 +69,7 @@ For each milestone `M1..Mn`:
 2. Run [references/gated-commit.md](references/gated-commit.md) inline using the milestone's `simplify` and `review` marks:
    - Full unpiped per-commit gate (including docs build when docs changed).
    - Optional [references/simplify.md](references/simplify.md) pass when marked `simplify: yes`.
-   - External cross-family review via `craze review` (`--role review` for routine milestones; `--target astra` or adversarial cross-family review for high-risk milestones).
+   - External review following the quota-aware default chain in [references/gated-commit.md](references/gated-commit.md) (overridable per plan): `craze review --target sol` (or `--target astra` sparingly on genuinely high-risk milestones) → `coderabbit review --agent` → cross-family `craze review` (`opus`/`neon`, avoiding `grok` unless specified) → complexity-scaled internal self-review.
    - Address every valid finding, re-run the full gate after any edit, and commit with review dispositions recorded in the commit message.
 3. **Flakes outside plan scope:** If an unrelated test flakes under host load, verify it cleanly in isolation (or under CPU stress such as `systemd-run --user --scope -p CPUQuota=5% <cmd>`) before assuming a regression; never edit another active session's code unasked.
 4. **Nothing is pushed until every commit has review coverage** (`review: <model>`, `review: pending (batch ...)`, `review: skipped (docs-only)`, or recorded `review: self`).

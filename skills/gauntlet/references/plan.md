@@ -38,4 +38,4 @@ A milestone is a coherent, reviewable unit that builds cleanly, passes the repo'
   - **Gate:** exact unpiped commands that must pass.
   - **Implementer tier:** fast/mid-tier model for mechanical work; strong reasoning model for subtle/judgment-heavy code.
   - **`simplify: yes|no`** with a one-line reason (plus whether a whole-branch pass before the PR is warranted).
-  - **`review:` tier and batching:** `role: review` (routine, may batch small consecutive milestones as `batch M3–M5`) or `astra` / adversarial cross-family review (complex/high-risk; always stands alone).
+  - **`review:` tier and batching (defaults, overridable per plan):** `sol` (routine, may batch small consecutive milestones as `batch M3–M5`) or `astra` (**sparingly**, only for genuinely high-risk milestones — concurrency, security/symlinks, data integrity, money, migrations, wire protocols — always standing alone). When Codex quota is exhausted, fallback is `coderabbit` CLI → cross-family `opus`/`neon` → complexity-scaled internal self-review (avoiding `grok` for code review unless explicitly requested).

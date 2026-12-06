@@ -52,7 +52,7 @@ When the owner says they answered in the Parcel:
 3. Execute **Phases 4 → 6** identically to `/gauntlet`:
    - Native subagents by default (fast/mid-tier models for mechanical work; stronger models for subtle code & prose); if the user explicitly requests a `craze` subagent model, query live `craze resolve` / `craze models` first and ask before substituting if unavailable.
    - One feature branch per changed repo (`feature/plan-NNN-<slug>`).
-   - Every milestone passes the **full unpiped per-commit gate** (plus docs build when docs changed), optional simplify pass, and external cross-family `craze review` before committing.
+   - Every milestone passes the **full unpiped per-commit gate** (plus docs build when docs changed), optional simplify pass, and external review (`craze review --target sol` — or `--target astra` sparingly on high-risk milestones — falling back to `coderabbit review --agent` → cross-family `opus`/`neon` → complexity-scaled internal self-review) before committing.
    - Final cross-family branch review (`craze review --changes-since <merge-base>`), `§ Verified` appended to the canonical plan, PR opened and watched to green, obeying the locked merge policy.
 
 ## 4. Push Stage 2 Shipped Recap (Same Parcel URL)

@@ -37,25 +37,39 @@ Every commit needs review coverage before pushing:
 - **High-risk units stand alone:** Concurrency/ordering, security/auth, symlinks/filesystem safety, data integrity, money, migrations, or wire protocols are never batched.
 - **Docs-only diffs:** Skip simplify and external review and record `review: skipped (docs-only)` in the commit message.
 
-## 5. External Correctness Review via `craze review`
+## 5. External Correctness Review (Quota-Aware Default Chain)
 
-Use `craze` (v0.6.0+) to run a cross-family read-only correctness review — **never review your own diff with your own provider family** when another family is available:
+Treat this chain as the **default** — if the active plan overrides reviewers for a unit, follow the plan.
 
-1. Check routing if needed:
+1. **Primary — Codex via `craze review`:**
+   - **Routine commits / batches:** `craze review --target sol` (targets `gpt-6.2-sol` directly so an exhausted Codex quota fails fast without burning extra retries).
+   - **High-risk commits (use sparingly):** `craze review --target astra` **only** for genuinely high-risk surfaces (concurrency/ordering, auth/security, symlinks/filesystem safety, data integrity, money, migrations, wire protocols) — keep `astra` rare to preserve Codex quota.
    ```bash
-   craze resolve --role review --json
-   ```
-2. Run the review (routine work uses `--role review`; high-risk/adversarial work targets `--target astra` or `--target opus`/`--target sol` from a different family):
-   ```bash
-   craze review --role review --changes-since HEAD --out /tmp/commit-review.md \
+   craze review --target sol --changes-since HEAD --out /tmp/commit-review.md \
      "Correctness review for <context>. Focus on edge cases, failure modes, and spec compliance. Report file:line findings or confirm no issues."
    ```
    - For a batch-closing review, pass `--changes-since <batch-base-sha>`.
-   - Inside a gauntlet, save `--out` inside the plan's artifact folder (`~/.claude/plans/<repo>/<NNN>-<slug>/reviews/<unit>.md`).
-3. **Failure handling:**
+   - Inside a gauntlet, save `--out` inside `~/.claude/plans/<repo>/<NNN>-<slug>/reviews/<unit>.md`.
+   - If you are running *from* Codex itself (same maker family), skip `sol`/`astra` and start at Backup 1/2 below.
+
+2. **Backup 1 (when Codex is out of quota or fails) — CodeRabbit CLI:**
+   Never retry a rate-limited/quota-exhausted Codex target. Fall back immediately to `coderabbit` CLI:
+   ```bash
+   # Single uncommitted unit:
+   coderabbit review --agent --uncommitted --include-untracked
+   # Batch or branch review:
+   coderabbit review --agent --base-commit <batch-base-sha> --include-untracked
+   ```
+   Pass `--context <path>` (or `-c <instructions>.md`) when extra spec/plan context helps. Record `review: coderabbit-cli (codex quota)` in the commit trailer.
+
+3. **Backup 2 (when both Codex and CodeRabbit are unavailable) — Cross-Family `craze review`:**
+   Run one cross-family reviewer from another available subscription family (`--target opus` or `--target neon` — never your own caller family, and **never `grok` for code review unless explicitly specified in the plan**). Run `craze resolve --role review --json` if unsure which non-Codex family is available.
+
+4. **Backup 3 (last resort) — Complexity-Scaled Internal Self-Review:**
+   If every external route fails, run a structured internal read-only self-review scaled to diff complexity (high-effort deep pass — e.g., Claude Code's `/code-review` up to high effort — for complex or high-risk changes; focused pass for routine changes), citing checked `file:line` ranges, and record `review: self (<reason>)`.
+
+5. **Strict failure semantics:**
    - Exit != 0, empty output, or timeout = **"no review"**, NEVER "no findings".
-   - If the first target fails (e.g., quota/rate limit), try **one** fallback target from another available family (e.g., `--target opus` or `--target sol`). Never retry the same rate-limited target.
-   - Only if every external route fails, perform a structured self-review citing checked files/lines and record `review: self (<why external routes failed>)`.
    - Never commit with neither an external review nor a recorded self-review.
 
 ## 6. Dispositions & Re-Gate

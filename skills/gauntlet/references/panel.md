@@ -27,8 +27,9 @@ Verify before launching seats:
 4. Does it match the repo's architectural patterns, contracts, and hidden gates?
 5. What risks, security/concurrency edge cases, or gaps are missing?
 
-## 4. Quorum & Synthesis
-- `3/3` or `2/3`: panel-reviewed; incorporate valid findings into `Rev 2` and record corrections in the plan header.
+## 4. Quorum, Quota Fallback & Synthesis
+- `3/3` or `2/3`: panel-reviewed (2 seats is normal when one seat is out of quota — record the skipped seat in the plan header and proceed); incorporate valid findings into `Rev 2`.
+- **Optional `grok` backup seat:** On higher-risk plans where a primary seat hits quota (or when needed to reach 2 seats, or when requested by the user), pull in `grok` via `craze review --target grok --criteria plan` (when `[targets.grok]` is configured in `~/.craze/config.toml`) or read-only `craze new --provider grok`.
 - `1/3`: record `degraded panel (1/3)` and warn the user before implementing.
 - `0/3`: stop; never treat self-review as a panel pass.
 - Flag contradictions between seats for the user rather than choosing silently.

@@ -29,9 +29,9 @@ Before launching panel seats, verify the plan is complete and edit any gaps:
 - [ ] Verification plan beyond unit tests
 - [ ] Fully standalone — executable by a fresh session with zero chat history
 
-## 3. Resolve & Launch 3 Independent Seats in Parallel
+## 3. Resolve & Launch Independent Seats in Parallel
 
-Default 3-seat panel: **`opus` (Anthropic)**, **`neon` (Google Gemini)**, **`sol` (OpenAI Codex)**.
+Default 3-seat panel: **`opus` (Anthropic)**, **`neon` (Google Gemini)**, **`sol` (OpenAI Codex)**. Treat this as the default — the user or plan brief may override seats.
 
 1. Query live panel routing so you never hardcode stale model IDs or call your own provider through `craze`:
    ```bash
@@ -49,7 +49,11 @@ Default 3-seat panel: **`opus` (Anthropic)**, **`neon` (Google Gemini)**, **`sol
      Attach any supporting research or evidence files with repeatable `--prompt-file`.
    - **Never combine seats** into one command or subagent — every seat must review independently without seeing another seat's output.
 
-3. **Shared review questions (every seat):**
+3. **Quota fallback & optional `grok` seat:**
+   - **2 seats is a normal passing panel:** If one primary seat (commonly `sol`) is out of quota, `2/3` (`opus` + `neon`) passes quorum cleanly — note the skipped/quota-exhausted seat in the plan header and proceed.
+   - **Optional `grok` backup seat (higher-risk plans or explicit request):** When a primary seat is out of quota on a higher-risk plan and you want a 3rd independent perspective (or when 2 seats are unavailable and you need a 2nd seat to reach quorum), optionally pull in `grok` via `craze review --target grok --criteria plan ...` (requires `[targets.grok]` in `~/.craze/config.toml`) or `craze new --provider grok` read-only. Do not pull in `grok` automatically on routine plans when 2 primary seats already succeeded unless the user asks for it.
+
+4. **Shared review questions (every seat):**
    1. Is the plan standalone without conversation context?
    2. Are acceptance criteria clear, actionable, and sufficient as exit criteria?
    3. Does it include adequate test and verification coverage?
