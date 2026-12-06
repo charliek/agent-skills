@@ -42,7 +42,8 @@ This repository is also a valid Claude Code plugin:
 - **`discovery`** — Structured read-only codebase/ecosystem investigation published as a multi-page visual Parcel brief.
 
 ### Code Quality & Commits
-- **`gated-commit`** — Run the repo's unpiped per-commit gate, optional simplify pass, and external cross-family review via `craze review` before committing.
+- **`gated-commit`** — Run the repo's unpiped per-commit gate, optional simplify pass, and quota-aware external review (`sol`/`astra` → `coderabbit-review` → cross-family → self) before committing.
+- **`coderabbit-review`** — CLI-only CodeRabbit code review (`coderabbit review --agent`) with NDJSON/`review_skipped` handling and zero collision with built-in `/code-review`.
 - **`simplify`** — Scoped 3-seat parallel complexity, performance, and reuse review with a single focused fixer pass.
 - **`retro`** — Post-session retrospective that turns friction, surprises, and bugs into concrete updates to skills, `CLAUDE.md`, or tooling.
 

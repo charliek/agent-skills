@@ -52,15 +52,15 @@ Treat this chain as the **default** — if the active plan overrides reviewers f
    - Inside a gauntlet, save `--out` inside `~/.claude/plans/<repo>/<NNN>-<slug>/reviews/<unit>.md`.
    - If you are running *from* Codex itself (same maker family), skip `sol`/`astra` and start at Backup 1/2 below.
 
-2. **Backup 1 (when Codex is out of quota or fails) — CodeRabbit CLI:**
-   Never retry a rate-limited/quota-exhausted Codex target. Fall back immediately to `coderabbit` CLI:
+2. **Backup 1 (when Codex is out of quota or fails) — CodeRabbit CLI (`/coderabbit-review`):**
+   Never retry a rate-limited/quota-exhausted Codex target. Fall back immediately to `coderabbit` CLI (following the CLI/NDJSON rules in `/coderabbit-review`):
    ```bash
    # Single uncommitted unit:
    coderabbit review --agent --uncommitted --include-untracked
    # Batch or branch review:
    coderabbit review --agent --base-commit <batch-base-sha> --include-untracked
    ```
-   Pass `--context <path>` (or `-c <instructions>.md`) when extra spec/plan context helps. Record `review: coderabbit-cli (codex quota)` in the commit trailer.
+   Pass `--context <path>` (or `-c <instructions>.md`) when extra spec/plan context helps. Remember: `--agent` emits NDJSON with heartbeats, and `status: review_skipped` with 0 findings means **no review ran** (never "clean"). Record `review: coderabbit-cli (codex quota)` in the commit trailer.
 
 3. **Backup 2 (when both Codex and CodeRabbit are unavailable) — Cross-Family `craze review`:**
    Run one cross-family reviewer from another available subscription family (`--target opus` or `--target neon` — never your own caller family, and **never `grok` for code review unless explicitly specified in the plan**). Run `craze resolve --role review --json` if unsure which non-Codex family is available.

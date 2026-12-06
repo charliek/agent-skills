@@ -1,7 +1,7 @@
 {
   "name": "agent-skills",
   "version": "0.1.0",
-  "description": "Cross-agent software engineering skills: gauntlet, gauntlet-html, gated-commit, ask-panel, simplify, discovery, retro, cli-skills, watch-pr, merge-pr, release, and deploy-build.",
+  "description": "Cross-agent software engineering skills: gauntlet, gauntlet-html, gated-commit, coderabbit-review, ask-panel, simplify, discovery, retro, cli-skills, watch-pr, merge-pr, release, and deploy-build.",
   "author": {
     "name": "Charlie Knudsen",
     "url": "https://github.com/charliek"
