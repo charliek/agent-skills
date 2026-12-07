@@ -67,10 +67,10 @@
     <svg viewBox="0 0 860 220" role="img" aria-label="Architecture diagram">
       <defs>
         <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--diag-node-border)"/>
+          <path class="dg-arr" d="M 0 1.5 L 8.5 5 L 0 8.5 z"/>
         </marker>
         <marker id="arr-alt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--alt)"/>
+          <path class="dg-arr-alt" d="M 0 1.5 L 8.5 5 L 0 8.5 z"/>
         </marker>
       </defs>
       <text class="dg-lane" x="20" y="24">EXISTING</text>
@@ -169,7 +169,7 @@
 
   const answersState = Object.fromEntries(QUESTIONS.map(q => [q.id, { choice: null, note: "" }]));
   const pdata = window.parcel && window.parcel.data ? window.parcel.data : null;
-  const canWrite = !pdata || (window.parcel.capabilities && window.parcel.capabilities.dataWrite !== false);
+  const canWrite = !pdata || Boolean(window.parcel.canWrite);
   let saveTimer = null;
 
   function renderCodeText(container, text) {
@@ -259,7 +259,7 @@
       for (const o of q.options) {
         const lbl = document.createElement("label"); lbl.className = "opt" + (e.choice === o.value ? " selected" : "");
         const inp = document.createElement("input"); inp.type = "radio"; inp.name = `radio_${q.id}`; inp.value = o.value; inp.checked = e.choice === o.value; inp.disabled = !canWrite;
-        inp.addEventListener("change", () => { e.choice = o.value; updateCard(card, q); scheduleSave(); });
+        inp.addEventListener("change", () => { e.choice = o.value; updateCard(card, q); clearTimeout(saveTimer); saveNow(); });
         const body = document.createElement("div");
         const ot = document.createElement("div"); ot.className = "opt-title"; renderCodeText(ot, o.label);
         if (o.value === q.recommended) { const p = document.createElement("span"); p.className = "pill rec"; p.textContent = "Recommended"; ot.append(p); }
@@ -270,7 +270,7 @@
       const nr = document.createElement("div"); nr.className = "note-row";
       const nl = document.createElement("label"); nl.htmlFor = `ta_${q.id}`; nl.textContent = "Context, alternative, or follow-up question (optional — works with or without a selection):";
       const clr = document.createElement("button"); clr.type = "button"; clr.className = "btn link-btn"; clr.textContent = "Clear selection"; clr.disabled = !canWrite || !e.choice;
-      clr.addEventListener("click", () => { e.choice = null; card.querySelectorAll(`input[name="radio_${q.id}"]`).forEach(r => r.checked = false); updateCard(card, q); scheduleSave(); });
+      clr.addEventListener("click", () => { e.choice = null; card.querySelectorAll(`input[name="radio_${q.id}"]`).forEach(r => r.checked = false); updateCard(card, q); clearTimeout(saveTimer); saveNow(); });
       nr.append(nl, clr);
 
       const ta = document.createElement("textarea"); ta.id = `ta_${q.id}`; ta.placeholder = "Add nuance, propose an alternative, or ask a question before we start coding…"; ta.value = e.note; ta.disabled = !canWrite;
@@ -327,7 +327,7 @@
           const item = saved.answers[q.id];
           if (item) answersState[q.id] = { choice: item.choice || null, note: item.note || "" };
         }
-        el.textContent = "Loaded saved answers from parcel.data";
+        el.textContent = canWrite ? "Loaded saved answers from parcel.data" : "Loaded saved answers (read-only viewer)";
       } else {
         el.textContent = canWrite ? "Ready (nothing pre-selected · auto-saves to parcel.data)" : "Read-only viewer";
       }

@@ -32,7 +32,7 @@ Use the pinned design system and starter files in `references/`:
 3. **Nothing Pre-Selected:** Never pre-check a radio option on load. Clearly mark your recommended option with a badge + a **Recommended · Why** callout, while requiring an explicit owner click (or note) to mark a question addressed.
 4. **Rich Multi-Sentence Question Context:** Give every question 2–4 sentences explaining *why this matters*, concrete stakes/edge cases, and rich per-option tradeoff descriptions so the owner can answer confidently without re-reading source code.
 5. **Optional Free-Text Box on Every Question:** Include a textarea under every question that works *with or without* a radio selection (for nuance, proposing an alternative, or asking a follow-up question), plus a `Clear selection` button.
-6. **Persist via `window.parcel.data`:** Save answers to namespace `"decisions"`, key `"answers"` (debounced auto-save + explicit `Save answers` and `Clear all` controls, plus a read-only preview fallback when opened locally).
+6. **Persist via `window.parcel.data`:** Save answers to collection `"decisions"`, key `"answers"` (immediate save on radio clicks + debounced auto-save on notes + explicit `Save answers` and `Clear all` controls, plus a local preview fallback). Gate write controls on **`Boolean(window.parcel.canWrite)`** (never `window.parcel.capabilities.dataWrite`, which does not exist and locks the page read-only) and never shadow the `parcel` global.
 7. **Publish Privately by Default:**
    ```bash
    parcel publish '<artifact-dir>/parcel' --slug '<repo>/plan-NNN-<slug>' --private --kind plan --label "Stage 1 Decision Brief"

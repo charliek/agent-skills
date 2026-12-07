@@ -51,7 +51,7 @@ Default 3-seat panel: **`opus` (Anthropic)**, **`neon` (Google Gemini)**, **`sol
 
 3. **Quota fallback & optional `grok` seat:**
    - **2 seats is a normal passing panel:** If one primary seat (commonly `sol`) is out of quota, `2/3` (`opus` + `neon`) passes quorum cleanly — note the skipped/quota-exhausted seat in the plan header and proceed.
-   - **Optional `grok` backup seat (higher-risk plans or explicit request):** When a primary seat is out of quota on a higher-risk plan and you want a 3rd independent perspective (or when 2 seats are unavailable and you need a 2nd seat to reach quorum), optionally pull in `grok` via `craze review --target grok --criteria plan ...` (requires `[targets.grok]` in `~/.craze/config.toml`) or `craze new --provider grok` read-only. Do not pull in `grok` automatically on routine plans when 2 primary seats already succeeded unless the user asks for it.
+   - **Optional `grok` backup seat (higher-risk plans or explicit request):** When a primary seat is out of quota on a higher-risk plan and you want a 3rd independent perspective (or when 2 seats are unavailable and you need a 2nd seat to reach quorum), optionally pull in `grok` via `craze review --target grok --criteria plan ...` (or `craze review --provider grok --criteria plan ...` on older `craze` builds without a built-in `grok` target). Do not pull in `grok` automatically on routine plans when 2 primary seats already succeeded unless the user asks for it.
 
 4. **Shared review questions (every seat):**
    1. Is the plan standalone without conversation context?

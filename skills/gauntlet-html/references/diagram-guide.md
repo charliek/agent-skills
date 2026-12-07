@@ -21,14 +21,14 @@ Use when explaining request/response lifecycles, rollback flows, CI/webhook loop
 - **Top participant boxes:** 3–4 aligned header boxes (`.dg-box`, `.dg-core` for the central orchestrator) with full-height vertical `.dg-lifeline` lines beneath each box center.
 - **Numbered steps:** Left-aligned bold numbers (`.dg-num` in terracotta for new/key hops, `.dg-num-solid` in ink for standard hops) + concise step description (`.dg-lbl`) placed cleanly *above* each horizontal arrow (at least `8px` above the stroke so text never collides with lines).
 - **Local steps:** Small right-side self-loop orthogonal arrow returning to the same lifeline.
-- **Arrowhead markers (`<defs>`):**
+- **Arrowhead markers (`<defs>`):** Style marker `<path>` fills with CSS classes (`.dg-arr`, `.dg-arr-alt`) — never SVG presentation attributes like `fill="var(...)"`:
   ```xml
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--diag-node-border)"/>
+      <path class="dg-arr" d="M 0 1.5 L 8.5 5 L 0 8.5 z"/>
     </marker>
     <marker id="arr-alt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--alt)"/>
+      <path class="dg-arr-alt" d="M 0 1.5 L 8.5 5 L 0 8.5 z"/>
     </marker>
   </defs>
   ```
