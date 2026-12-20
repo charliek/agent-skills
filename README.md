@@ -12,15 +12,7 @@ Install once globally into `~/.agents/skills/` (and symlink per-skill into `~/.c
 npx skills add charliek/agent-skills -g
 ```
 
-For **Antigravity (`agy`)**, point `~/.gemini/config/skills.json` at `~/.agents/skills` (so every skill installed there — from `npx skills`, `craze skill install`, and other CLIs — is discovered automatically without copying files):
-
-```json
-{
-  "paths": [
-    "~/.agents/skills"
-  ]
-}
-```
+**Antigravity (`agy`)**, **Codex**, **Grok**, and **Craze** all discover `~/.agents/skills/*/SKILL.md` natively — no extra `skills.json` config is needed. (Only create `~/.gemini/config/skills.json` if you keep additional skills in a non-standard directory.)
 
 ### Alternative: Claude Code plugin marketplace
 

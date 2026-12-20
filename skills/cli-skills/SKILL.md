@@ -5,7 +5,7 @@ description: Shared convention for embedding and installing CLI-shipped agent sk
 
 # CLI-Shipped Skills Convention
 
-This skill defines the shared architecture for CLI tools that ship their own agent skill(s) (e.g., `craze skill install`, `parcel skill install`, `nocturn skill install`). Following one contract across CLIs keeps every agent — **Codex**, **Cursor**, **Antigravity (`agy`)**, **Craze**, and **Claude Code** — discovering the same single copy on disk without duplicates, version drift, or destructive installs.
+This skill defines the shared architecture for CLI tools that ship their own agent skill(s) (e.g., `craze skill install`, `roostctl skill install`, `parcel skill install`, `prox skill install`, `strix skill install`, `codelens skill install`). Following one contract across CLIs keeps every agent — **Codex**, **Grok/Cursor**, **Antigravity (`agy`)**, **Craze**, and **Claude Code** — discovering the same single copy on disk without duplicates, version drift, or destructive installs.
 
 ## 1. Canonical On-Disk Layout
 
@@ -13,10 +13,10 @@ This skill defines the shared architecture for CLI tools that ship their own age
   - User scope (default): `~/.agents/skills/<skill-name>/`
   - Project scope (`--project`): `./.agents/skills/<skill-name>/`
 - **Claude Code compatibility link (per-skill relative symlink):**
-  - User scope (default): `~/.claude/skills/<skill-name>` -> relative symlink to canonical directory (e.g., `../../.agents/skills/<skill-name>`).
+  - User scope (default): `<claude-dir>/skills/<skill-name>` -> relative symlink to canonical directory (e.g., `../../.agents/skills/<skill-name>`), where `<claude-dir>` is `$CLAUDE_CONFIG_DIR` when set (refuse non-UTF-8 rather than silently falling back) else `~/.claude`. Create missing `<claude-dir>/skills` by default so Claude Code discovers the skill immediately.
   - Project scope (`--project`): **no** `./.claude/skills/<skill-name>` symlink by default; opt in with `--claude`.
-  - Never symlink the parent directory `~/.claude/skills` itself — always use a **per-skill** symlink so unrelated Claude Code skills stay untouched.
-- **Ownership marker:** Write a small managed marker file inside the canonical directory (e.g., `.<cli>-managed` containing `managed by <cli> skill install (<version>)\n`) so future upgrades distinguish CLI-managed installs from hand-edited user skills.
+  - Never symlink the parent directory `<claude-dir>/skills` itself — always use a **per-skill** symlink so unrelated Claude Code skills stay untouched.
+- **Ownership marker:** Write a small managed marker file inside the canonical directory (e.g., `.<cli>-managed` containing `managed by <cli> skill install (<version>)\n`) so future upgrades distinguish CLI-managed installs from hand-edited user skills. Ignore macOS `.DS_Store` when checking managed directories and drop it on replacement.
 
 ## 2. Standard Subcommand & Flags
 
@@ -50,6 +50,7 @@ Expose `<cli> skill` (bare command prints help and exits `0`; unknown subcommand
 - `status`: `"installed"` (fresh), `"updated"` (content or link changed), or `"unchanged"` (idempotent no-op).
 - `link` and `target` are omitted when `--no-claude` or `--project` (without `--claude`) is active.
 - `note` is optional (e.g., one-line advisory when an equivalent Claude Code plugin is also enabled).
+- **Multi-skill CLIs** (e.g., `codelens`, `nocturn`) wrap the per-skill objects above in `{"skills": [ ... ], "note": "optional advisory"}` so each skill reports its own `status`, `dir`, `link`, and `files` cleanly while sharing one top-level advisory note.
 
 ## 3. Embedding the Skill in the Binary
 
@@ -63,19 +64,20 @@ Implement installation in four strict phases — **pre-flight everything before 
 
 1. **Parent & overlap pre-flight:**
    - Reject non-directory parents (`.agents`, `.agents/skills`, `.claude`, `.claude/skills`).
-   - Under `--project`, **reject symlinked parents** (`.agents`, `.agents/skills`, `.claude`, `.claude/skills`) so installing in an untrusted repo can never write outside the checkout.
-   - Under user scope, allow dotfiles-symlinked parents (e.g., `~/.claude -> ~/dotfiles/.claude`), compute the symlink target relative to the **physical** resolved parent (`filepath.Rel(realLinkParent, realCanon)`), and verify the resulting link resolves to `canonDir`.
+   - Under `--project`, **reject symlinked parents** (`.agents`, `.agents/skills`, `.claude`, `.claude/skills`) and confine writes with `os.Root` / `openat` + `O_NOFOLLOW` so installing in an untrusted repo can never write outside the checkout.
+   - Under user scope, allow dotfiles-symlinked parents (e.g., `~/.claude -> ~/dotfiles/.claude` or `$CLAUDE_CONFIG_DIR`), compute the symlink target relative to the **physical** resolved parent (`filepath.Rel(realLinkParent, realCanon)`), and verify the resulting link resolves to `canonDir`.
    - **Refuse aliased or nested destinations even under `--force`:** check both `os.SameFile` on parent directories and physical slot containment (without following an existing leaf symlink at `linkPath`!) so `~/.claude/skills -> ~/.agents/skills` or `~/.claude/skills -> ~/.agents/skills/<name>` never deletes the canonical skill.
 2. **Destination ownership pre-flight:**
-   - Canonical dir: if missing → fresh install. If existing dir with managed marker and only expected files → managed (check byte-for-byte equality for `"unchanged"`). If unmanaged dir, extra files, unmarked hand-edited `SKILL.md`, regular file, or symlink → **refuse without `--force`**. Under `--force`, tolerate unreadable/oversized unmanaged files when replacing.
+   - Canonical dir: if missing → fresh install. If existing dir with managed marker and only expected files (ignoring `.DS_Store`) → managed (check byte-for-byte equality for `"unchanged"`). If unmanaged dir, extra files, unmarked hand-edited `SKILL.md`, regular file, or symlink → **refuse without `--force`**. Under `--force`, tolerate unreadable/oversized unmanaged files when replacing.
    - Claude link (when enabled): if missing → fresh link. If symlink resolving to managed `canonDir` → valid existing. If dangling symlink whose target matches `canonDir`'s physical slot → treat as recoverable managed link (recreate without requiring `--force`). Otherwise (real dir, file, or foreign symlink) → **refuse without `--force`**.
 3. **Staging & two-destination rollback:**
-   - Stage new canonical files in a temp directory in the **physical parent of `skills/`** (e.g., `~/.agents/.<cli>-install-*`, same filesystem to guarantee atomic `rename` without `EXDEV` and outside `skills/` so concurrent scanners never see half-written skills).
-   - Move existing destinations aside to backup sibling names in the same physical parent before renaming staged entries into place.
-   - If Step 3 (link creation/swap/verification) fails after `canonDir` moved, roll back **both** destinations and surface any rollback error + backup path explicitly — never discard restore failures silently.
-   - Delete backups only after both destinations succeed.
+   - Stage new canonical files in a `0700` temp directory in the **physical parent of `skills/`** (e.g., `~/.agents/.<cli>-install-*`, same filesystem to guarantee atomic `rename` without `EXDEV` and outside `skills/` so concurrent scanners never see half-written skills; if `skills/` is on a separate mount, fall back to a private staging dir on `skills/`'s filesystem).
+   - Move existing destinations aside to backup sibling names in the same physical parent before renaming staged entries into place (preferring pinned directory FDs / `renameat`).
+   - **Post-move TOCTOU recheck:** before deleting a moved-aside managed backup during refresh (without `--force`), re-verify it gained no unexpected files between pre-flight and rename; if a concurrent addition appeared, roll back and preserve it rather than deleting user data. Similarly, during rollback verify the entry moved out of the live slot matches the staged identity before deleting staged files so a concurrent replacement is never deleted.
+   - If Step 3 (link creation/swap/verification) fails after `canonDir` moved, roll back **both** destinations (all skills in a multi-skill set) and surface any rollback error + backup path explicitly — never discard restore failures silently.
+   - Delete backups only after all destinations succeed.
 4. **Plugin overlap advisory (optional, for CLIs that also ship a Claude Code plugin):**
-   - In user scope when creating the Claude link, check `~/.claude/settings.json` (following dotfiles symlinks safely with `O_NONBLOCK` + regular-file + size cap). If the CLI's Claude Code plugin is enabled, still complete the install and emit a one-line note recommending removing the symlink (and passing `--no-claude` in the future) or uninstalling the plugin to avoid duplicate `/<name>` and `/<cli>:<name>` entries.
+   - In user scope when creating the Claude link, check `<claude-dir>/settings.json` (following dotfiles symlinks safely with `O_NONBLOCK` + regular-file + size cap). If the CLI's Claude Code plugin is enabled, still complete the install and emit a one-line note recommending removing the symlink (and passing `--no-claude` in the future) or uninstalling the plugin to avoid duplicate `/<name>` and `/<cli>:<name>` entries.
 
 ## 5. Safe User-Scope Discovery Rules (for Agent Harnesses / CLIs)
 
