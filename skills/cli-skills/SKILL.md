@@ -66,11 +66,12 @@ Skills managers such as [Aluco](https://github.com/stridelabs-ai/aluco) read thi
 
 ### The fingerprint
 
-Take every regular file under the skill directory except the marker and any `.DS_Store`. Write one line for each, `<sha256 of its bytes, lowercase hex>` + two spaces + `<path relative to the directory, with />` + newline, ordered by the bytes of the path. The fingerprint is the SHA-256 of those lines together. A symlink or special file inside the directory never matches.
+Take every regular file under the skill directory except this CLI's own marker at the top and any `.DS_Store`. Write one line for each, `<sha256 of its bytes, lowercase hex>` + two spaces + `<path relative to the directory, with />` + newline, ordered by the bytes of the path. The fingerprint is the SHA-256 of those lines together. A symlink or special file inside the directory never matches.
 
 ```bash
-cd ~/.agents/skills/<name> && find . -type f ! -path './.*-managed' ! -name .DS_Store -printf '%P\n' \
-  | LC_ALL=C sort | xargs -d '\n' sha256sum | sha256sum
+cd ~/.agents/skills/<name> && find . ! -type f ! -type d   # must print nothing
+find . -type f ! -path './.<cli>-managed' ! -name .DS_Store -printf '%P\n' \
+  | LC_ALL=C sort | xargs -d '\n' sha256sum -- | sha256sum
 ```
 
 Test vector: `SKILL.md` holding `hello\n` and `references/a.md` holding `world\n` give `fbd45a481ea0fd73ae4a10f6ad7ecec299c21f96c1cd2a0f27bdb5cf9bfaa297`.
@@ -104,7 +105,7 @@ Reads only. Exits `0` whatever it finds, and `1` only when it can't look.
 
 - `skills` is always a list, with one entry for every skill the binary ships.
 - `state`: `"managed"` (a real directory with this CLI's marker), `"missing"` (nothing there), or `"unmanaged"` (something else is there). The last three fields are present only when it is `"managed"`.
-- `link`: present when the Claude Code link exists and leads to `dir`.
+- `link`: present when the Claude Code link exists and leads to `dir`. A Claude Code directory that the CLI can't use (a symlinked `.claude` under `--project`, say) means no link. It doesn't stop `status` or `uninstall` from handling the copy.
 - `edited`: whether the files still match the marker's fingerprint. With no fingerprint in the marker it is `false` when the files are the ones this binary ships, and otherwise `null`, for unknown.
 - `outdated`: whether this binary ships other files than the ones it last wrote, going by the marker's fingerprint, or by the files themselves when there is none. A new version with the same files is not outdated. Whether a newer CLI is out is a separate question.
 - `update` and `remove` are argument lists to run as they are. They carry `--project` in project scope, and `update` keeps the link as it is: `--no-claude` when a user-scope copy has no link, and `--claude` when a project copy has one.
@@ -114,6 +115,7 @@ Reads only. Exits `0` whatever it finds, and `1` only when it can't look.
 - Removes the canonical directory, and the Claude Code link when it leads there (a dangling link to that slot included). A link that leads elsewhere stays.
 - Refuses a copy whose `edited` is `true` or `null` without `--force`. Refuses an `unmanaged` one **even with** `--force`: it isn't the CLI's to delete.
 - Checks every skill before it touches any, moves them out of `skills/` before deleting, checks them again there, and puts everything back if a step fails.
+- Holds to the install rules in [Section 5](#5-safety-atomicity--rollback-invariants): with `--project` it refuses symlinked parents and confines every move and delete to the checkout.
 - Nothing to remove is a success. JSON: `{"cli", "version", "scope", "skills": [{"skill", "status", "dir", "link"}]}`, where `status` is `"removed"` or `"absent"` and `link` is present when a link was removed. An optional `note` says what couldn't be cleaned up.
 
 `install` is unchanged: it replaces a managed copy, hand edits included. A manager that wants to keep edits reads `edited` first and saves a copy.
