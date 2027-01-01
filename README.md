@@ -14,6 +14,8 @@ npx skills add charliek/agent-skills -g
 
 **Antigravity (`agy`)**, **Codex**, **Grok**, and **Craze** all discover `~/.agents/skills/*/SKILL.md` natively — no extra `skills.json` config is needed. (Only create `~/.gemini/config/skills.json` if you keep additional skills in a non-standard directory.)
 
+Most of these skills are manual-only: they run when you call them (`/release`, or `$release` in Codex), never because an agent decided to. Codex needs `agents/openai.yaml` beside `SKILL.md` for that, and `scripts/validate.py` checks that the two agree.
+
 ### Alternative: Claude Code plugin marketplace
 
 This repository is also a valid Claude Code plugin:
@@ -44,14 +46,14 @@ This repository is also a valid Claude Code plugin:
 - **`merge-pr`** — Verify green CI, automatically choose `--merge` vs `--squash` from commit history, merge, delete branch, and sync local default branch.
 - **`release`** — Cut a two-commit + annotated-tag semver release via `scripts/release/update-version.sh`, or bootstrap a repo onto the release convention when asked.
 - **`deploy-build`** — Create a `vYYYY.MM.DD[.N]` date-based release tag and changelog entry for tag-triggered Docker/deploy workflows.
-- **`cli-skills`** — Shared convention for shipping and installing CLI-embedded skills into `~/.agents/skills/<name>/` with per-skill `~/.claude/skills/<name>` symlinks.
+- **`cli-skills`** — Shared convention for shipping, installing, reporting and removing CLI-embedded skills in `~/.agents/skills/<name>/` with per-skill `~/.claude/skills/<name>` symlinks.
 
 ## Layout
 
 - `skills/<name>/SKILL.md` — Promoted, self-contained skills (each bundles its own `references/` so individual installation under `~/.agents/skills/<name>/` never depends on parent directories).
 - `in-progress/` — Incubating skills not yet published to `skills/`.
 - `.claude-plugin/` — Claude Code plugin and marketplace manifests.
-- `scripts/validate.py` — CI validator for frontmatter, links, manifests, and hygiene.
+- `scripts/validate.py` — CI validator for frontmatter, manual-only marks, links, manifests, and hygiene.
 
 ## Validation
 

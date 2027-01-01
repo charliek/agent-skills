@@ -1,6 +1,6 @@
 ---
 name: cli-skills
-description: Shared convention for embedding and installing CLI-shipped agent skills into ~/.agents/skills/<name>/ with per-skill ~/.claude/skills/<name> symlinks. Use when adding or updating a `<cli> skill install` subcommand or implementing safe user-scope skill discovery in a CLI tool.
+description: Shared convention for embedding and installing CLI-shipped agent skills into ~/.agents/skills/<name>/ with per-skill ~/.claude/skills/<name> symlinks. Use when adding or updating a `<cli> skill install`, `status` or `uninstall` subcommand or implementing safe user-scope skill discovery in a CLI tool.
 ---
 
 # CLI-Shipped Skills Convention
@@ -16,11 +16,19 @@ This skill defines the shared architecture for CLI tools that ship their own age
   - User scope (default): `<claude-dir>/skills/<skill-name>` -> relative symlink to canonical directory (e.g., `../../.agents/skills/<skill-name>`), where `<claude-dir>` is `$CLAUDE_CONFIG_DIR` when set (refuse non-UTF-8 rather than silently falling back) else `~/.claude`. Create missing `<claude-dir>/skills` by default so Claude Code discovers the skill immediately.
   - Project scope (`--project`): **no** `./.claude/skills/<skill-name>` symlink by default; opt in with `--claude`.
   - Never symlink the parent directory `<claude-dir>/skills` itself — always use a **per-skill** symlink so unrelated Claude Code skills stay untouched.
-- **Ownership marker:** Write a small managed marker file inside the canonical directory (e.g., `.<cli>-managed` containing `managed by <cli> skill install (<version>)\n`) so future upgrades distinguish CLI-managed installs from hand-edited user skills. Ignore macOS `.DS_Store` when checking managed directories and drop it on replacement.
+- **Ownership marker:** Write a small managed marker file `.<cli>-managed` inside the canonical directory so future upgrades distinguish CLI-managed installs from hand-edited user skills:
+
+  ```text
+  managed by <cli> skill install (<version>)
+  files sha256 (<64 lowercase hex digits>)
+  ```
+
+  `<cli>` is the name of the command as typed (`roostctl`, not `roost`). The second line fingerprints what was written, so anyone can tell a hand edit without running the CLI ([Section 3](#3-what-is-installed-and-removing-it)). A CLI that also lists its file names keeps them between the two lines. Ignore macOS `.DS_Store` when checking managed directories and drop it on replacement.
+- **Manual-only skills:** Codex doesn't read `disable-model-invocation`. A skill with `disable-model-invocation: true` in `SKILL.md` also ships `agents/openai.yaml` holding `policy:` / `allow_implicit_invocation: false`, and the installer writes that file like any other.
 
 ## 2. Standard Subcommand & Flags
 
-Expose `<cli> skill` (bare command prints help and exits `0`; unknown subcommand exits `2` without echoing arbitrary tokens) and `<cli> skill install`:
+Expose `<cli> skill` (bare command prints help and exits `0`; unknown subcommand exits `2` without echoing arbitrary tokens) with `install`, `status` and `uninstall` ([Section 3](#3-what-is-installed-and-removing-it)). `<cli> skill install` takes:
 
 | Flag | Behavior |
 |---|---|
@@ -52,13 +60,73 @@ Expose `<cli> skill` (bare command prints help and exits `0`; unknown subcommand
 - `note` is optional (e.g., one-line advisory when an equivalent Claude Code plugin is also enabled).
 - **Multi-skill CLIs** (e.g., `codelens`, `nocturn`) wrap the per-skill objects above in `{"skills": [ ... ], "note": "optional advisory"}` so each skill reports its own `status`, `dir`, `link`, and `files` cleanly while sharing one top-level advisory note.
 
-## 3. Embedding the Skill in the Binary
+## 3. What Is Installed, and Removing It
+
+Skills managers such as [Aluco](https://github.com/stridelabs-ai/aluco) read this. It adds to the contract above and changes nothing in it: an older CLI still accepts the new marker, and a newer one still accepts a marker without the second line.
+
+### The fingerprint
+
+Take every regular file under the skill directory except this CLI's own marker at the top and any `.DS_Store`. Write one line for each, `<sha256 of its bytes, lowercase hex>` + two spaces + `<path relative to the directory, with />` + newline, ordered by the bytes of the path. The fingerprint is the SHA-256 of those lines together. A symlink or special file inside the directory never matches.
+
+```bash
+cd ~/.agents/skills/<name> && find . ! -type f ! -type d   # must print nothing
+find . -type f ! -path './.<cli>-managed' ! -name .DS_Store -printf '%P\n' \
+  | LC_ALL=C sort | xargs -d '\n' sha256sum -- | sha256sum
+```
+
+Test vector: `SKILL.md` holding `hello\n` and `references/a.md` holding `world\n` give `fbd45a481ea0fd73ae4a10f6ad7ecec299c21f96c1cd2a0f27bdb5cf9bfaa297`.
+
+Readers take the CLI and version from the first line and the fingerprint from the line that matches `files sha256 (...)`, and skip any other line. The marker must end in `)` and one newline, because installers from before the fingerprint check for that.
+
+### `<cli> skill status [--project] [--json]`
+
+Reads only. Exits `0` whatever it finds, and `1` only when it can't look.
+
+```json
+{
+  "cli": "<cli>",
+  "version": "<version of this binary>",
+  "scope": "user",
+  "skills": [
+    {
+      "skill": "<name>",
+      "state": "managed",
+      "dir": "/abs/path/to/.agents/skills/<name>",
+      "link": "/abs/path/to/.claude/skills/<name>",
+      "installed_version": "<version in the marker>",
+      "edited": false,
+      "outdated": true
+    }
+  ],
+  "update": ["<cli>", "skill", "install"],
+  "remove": ["<cli>", "skill", "uninstall"]
+}
+```
+
+- `skills` is always a list, with one entry for every skill the binary ships.
+- `state`: `"managed"` (a real directory with this CLI's marker), `"missing"` (nothing there), or `"unmanaged"` (something else is there). The last three fields are present only when it is `"managed"`.
+- `link`: present when the Claude Code link exists and leads to `dir`. A Claude Code directory that the CLI can't use (a symlinked `.claude` under `--project`, say) means no link. It doesn't stop `status` or `uninstall` from handling the copy.
+- `edited`: whether the files still match the marker's fingerprint. With no fingerprint in the marker it is `false` when the files are the ones this binary ships, and otherwise `null`, for unknown.
+- `outdated`: whether this binary ships other files than the ones it last wrote, going by the marker's fingerprint, or by the files themselves when there is none. A new version with the same files is not outdated. Whether a newer CLI is out is a separate question.
+- `update` and `remove` are argument lists to run as they are. They carry `--project` in project scope, and `update` keeps the link as it is: `--no-claude` when a user-scope copy has no link, and `--claude` when a project copy has one.
+
+### `<cli> skill uninstall [--project] [--force] [--json]`
+
+- Removes the canonical directory, and the Claude Code link when it leads there (a dangling link to that slot included). A link that leads elsewhere stays.
+- Refuses a copy whose `edited` is `true` or `null` without `--force`. Refuses an `unmanaged` one **even with** `--force`: it isn't the CLI's to delete.
+- Checks every skill before it touches any, moves them out of `skills/` before deleting, checks them again there, and puts everything back if a step fails.
+- Holds to the install rules in [Section 5](#5-safety-atomicity--rollback-invariants): with `--project` it refuses symlinked parents and confines every move and delete to the checkout.
+- Nothing to remove is a success. JSON: `{"cli", "version", "scope", "skills": [{"skill", "status", "dir", "link"}]}`, where `status` is `"removed"` or `"absent"` and `link` is present when a link was removed. An optional `note` says what couldn't be cleaned up.
+
+`install` is unchanged: it replaces a managed copy, hand edits included. A manager that wants to keep edits reads `edited` first and saves a copy.
+
+## 4. Embedding the Skill in the Binary
 
 - Embed the skill directory directly from the repository root (`skills/<name>/`) into the binary at build time (e.g., Go `//go:embed skills/<name>`, Rust `include_dir!`, etc.) so there is **one source of truth** shared by the CLI installer, `npx skills`, and any Claude Code plugin manifest.
 - Add a unit test asserting `SKILL.md` is embedded, non-empty, and has valid frontmatter (`name` matches `<name>`, `description` <= 1024 chars).
 - Keep the skill self-contained (all referenced files live inside `skills/<name>/`).
 
-## 4. Safety, Atomicity & Rollback Invariants
+## 5. Safety, Atomicity & Rollback Invariants
 
 Implement installation in four strict phases — **pre-flight everything before mutating disk**:
 
@@ -79,7 +147,7 @@ Implement installation in four strict phases — **pre-flight everything before 
 4. **Plugin overlap advisory (optional, for CLIs that also ship a Claude Code plugin):**
    - In user scope when creating the Claude link, check `<claude-dir>/settings.json` (following dotfiles symlinks safely with `O_NONBLOCK` + regular-file + size cap). If the CLI's Claude Code plugin is enabled, still complete the install and emit a one-line note recommending removing the symlink (and passing `--no-claude` in the future) or uninstalling the plugin to avoid duplicate `/<name>` and `/<cli>:<name>` entries.
 
-## 5. Safe User-Scope Discovery Rules (for Agent Harnesses / CLIs)
+## 6. Safe User-Scope Discovery Rules (for Agent Harnesses / CLIs)
 
 When a tool discovers skills from disk:
 - Scan user `~/.agents/skills/<name>/SKILL.md` (flat one-level layout) alongside `~/.claude/skills/` (with distinct-directory name collisions resolving in favor of `~/.claude/skills/`).
@@ -89,9 +157,9 @@ When a tool discovers skills from disk:
   - Pin directory opens with `Lstat` + `O_NOFOLLOW | O_NONBLOCK` + `os.SameFile` so FIFOs or intra-root symlink races cannot block or escape.
   - Preserve tool-specific cache exclusions by directory identity (`os.SameFile`), e.g., excluding `~/.claude/skills/synced` and `~/.cursor/plugins`.
 
-## 6. Required Tests & Docs
+## 7. Required Tests & Docs
 
 Every CLI implementing this convention should ship:
-1. Unit tests covering: fresh user install, idempotent `unchanged` re-run, content upgrade, `--no-claude`, `--project`, `--project --claude`, `--claude --no-claude` exit `2`, unmanaged dir/file/foreign-symlink refusal + `--force` replacement, dotfiles-symlinked `~/.claude`, aliased & nested destination overlap refusal even with `--force`, `--project` symlink-parent refusal, dangling managed link recovery, two-destination rollback, and zero temp leftovers.
+1. Unit tests covering: fresh user install, idempotent `unchanged` re-run, content upgrade, `--no-claude`, `--project`, `--project --claude`, `--claude --no-claude` exit `2`, unmanaged dir/file/foreign-symlink refusal + `--force` replacement, dotfiles-symlinked `~/.claude`, aliased & nested destination overlap refusal even with `--force`, `--project` symlink-parent refusal, dangling managed link recovery, two-destination rollback, and zero temp leftovers. For Section 3: the fingerprint test vector, a fresh install reading as not edited and not outdated, an edited, added and missing file, a marker without a fingerprint, `update` with and without a link, uninstall of a clean, edited, unmanaged and absent skill, and a foreign link left in place.
 2. Process-level CLI tests verifying exit codes, JSON keys, and (for agent hosts) end-to-end discovery deduplication.
 3. CLI reference documentation covering every flag, exit code, JSON field, and post-upgrade refresh workflow.
