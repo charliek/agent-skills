@@ -5,6 +5,8 @@ Checks:
 - Every directory under skills/ has a SKILL.md with valid YAML frontmatter.
 - Frontmatter `name` matches the directory name (lowercase [a-z0-9-]+).
 - Frontmatter `description` is non-empty and <= 1024 characters.
+- Manual-only skills are manual in every agent: `disable-model-invocation: true` in
+  SKILL.md and `allow_implicit_invocation: false` in agents/openai.yaml go together.
 - No broken relative markdown links inside SKILL.md or references/.
 - .claude-plugin/marketplace.json and .claude-plugin/plugin.json parse cleanly.
 - No skills inside in-progress/ are accidentally promoted into skills/.
@@ -64,6 +66,38 @@ def parse_frontmatter(text: str) -> dict[str, str] | None:
         result[key] = val
         i += 1
     return result
+
+
+def codex_manual(text: str) -> bool:
+    """Whether an agents/openai.yaml keeps Codex from starting the skill by itself."""
+    in_policy = False
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].rstrip()
+        if not line:
+            continue
+        if not line[0].isspace():
+            in_policy = line == "policy:"
+        elif in_policy and re.fullmatch(r"\s+allow_implicit_invocation:\s*false", line):
+            return True
+    return False
+
+
+def check_manual(sdir: Path, fm: dict[str, str], errors: list[str]) -> None:
+    """Claude Code, Grok, agy and craze read the frontmatter key. Codex reads only its own file."""
+    rel = sdir.relative_to(ROOT)
+    mark = fm.get("disable-model-invocation", "false")
+    if mark not in ("true", "false"):
+        errors.append(f"{rel}/SKILL.md: disable-model-invocation must be true or false, not {mark!r}")
+        return
+    openai = sdir / "agents" / "openai.yaml"
+    codex = openai.is_file() and codex_manual(openai.read_text(encoding="utf-8"))
+    if mark == "true" and not codex:
+        errors.append(
+            f"{rel}: manual-only, but Codex can start it by itself. Add agents/openai.yaml with\n"
+            "  policy:\n    allow_implicit_invocation: false"
+        )
+    if codex and mark != "true":
+        errors.append(f"{rel}: manual-only in Codex alone. Add `disable-model-invocation: true` to SKILL.md")
 
 
 def check_links(md_path: Path, errors: list[str]) -> None:
@@ -133,6 +167,8 @@ def main() -> int:
                 errors.append(f"{skill_md.relative_to(ROOT)}: missing description")
             elif len(desc) > 1024:
                 errors.append(f"{skill_md.relative_to(ROOT)}: description is {len(desc)} chars (max 1024)")
+
+            check_manual(sdir, fm, errors)
 
             for f in sorted(sdir.rglob("*")):
                 if not f.is_file():
