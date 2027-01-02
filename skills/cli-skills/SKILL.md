@@ -114,7 +114,9 @@ Reads only. Exits `0` whatever it finds, and `1` only when it can't look.
 
 - Removes the canonical directory, and the Claude Code link when it leads there (a dangling link to that slot included). A link that leads elsewhere stays.
 - Refuses a copy whose `edited` is `true` or `null` without `--force`. Refuses an `unmanaged` one **even with** `--force`: it isn't the CLI's to delete.
+- With `--force` the marker alone decides. Don't compute the fingerprint then: a file that can't be read must not stop the removal that `--force` allows.
 - Checks every skill before it touches any, moves them out of `skills/` before deleting, checks them again there, and puts everything back if a step fails.
+- Without `--force`, deletes only the paths that this last check listed: files first, then directories while they are empty, and never the tree as a whole. A program that still has the folder open can add a file after the check. That file stays, with the directory that holds it, and the result says where it is.
 - Holds to the install rules in [Section 5](#5-safety-atomicity--rollback-invariants): with `--project` it refuses symlinked parents and confines every move and delete to the checkout.
 - Nothing to remove is a success. JSON: `{"cli", "version", "scope", "skills": [{"skill", "status", "dir", "link"}]}`, where `status` is `"removed"` or `"absent"` and `link` is present when a link was removed. An optional `note` says what couldn't be cleaned up.
 
@@ -160,6 +162,6 @@ When a tool discovers skills from disk:
 ## 7. Required Tests & Docs
 
 Every CLI implementing this convention should ship:
-1. Unit tests covering: fresh user install, idempotent `unchanged` re-run, content upgrade, `--no-claude`, `--project`, `--project --claude`, `--claude --no-claude` exit `2`, unmanaged dir/file/foreign-symlink refusal + `--force` replacement, dotfiles-symlinked `~/.claude`, aliased & nested destination overlap refusal even with `--force`, `--project` symlink-parent refusal, dangling managed link recovery, two-destination rollback, and zero temp leftovers. For Section 3: the fingerprint test vector, a fresh install reading as not edited and not outdated, an edited, added and missing file, a marker without a fingerprint, `update` with and without a link, uninstall of a clean, edited, unmanaged and absent skill, and a foreign link left in place.
+1. Unit tests covering: fresh user install, idempotent `unchanged` re-run, content upgrade, `--no-claude`, `--project`, `--project --claude`, `--claude --no-claude` exit `2`, unmanaged dir/file/foreign-symlink refusal + `--force` replacement, dotfiles-symlinked `~/.claude`, aliased & nested destination overlap refusal even with `--force`, `--project` symlink-parent refusal, dangling managed link recovery, two-destination rollback, and zero temp leftovers. For Section 3: the fingerprint test vector, a fresh install reading as not edited and not outdated, an edited, added and missing file, a marker without a fingerprint, `update` with and without a link, uninstall of a clean, edited, unmanaged and absent skill, `--force` on a copy with a file that can't be read (run as an ordinary user), a file added after the last check surviving, and a foreign link left in place.
 2. Process-level CLI tests verifying exit codes, JSON keys, and (for agent hosts) end-to-end discovery deduplication.
 3. CLI reference documentation covering every flag, exit code, JSON field, and post-upgrade refresh workflow.
